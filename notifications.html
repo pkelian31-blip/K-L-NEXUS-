@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - KЭL ♛ NEXUS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00ff88;
+            --secondary: #ff006e;
+            --accent: #00d4ff;
+            --dark: #0a0a0f;
+            --darker: #050508;
+            --card-bg: rgba(20, 20, 35, 0.9);
+            --text: #ffffff;
+            --text-muted: #8888aa;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Rajdhani', sans-serif; background: var(--darker); color: var(--text); min-height: 100vh; }
+        
+        header {
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            padding: 0.8rem 1.5rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            overflow-x: auto;
+        }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap; }
+        nav { display: flex; gap: 0.8rem; align-items: center; flex-wrap: nowrap; }
+        nav a { color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.85rem; white-space: nowrap; transition: all 0.3s; }
+        nav a:hover { color: var(--primary); }
+        
+        main { padding: 120px 2rem 2rem; max-width: 800px; margin: 0 auto; }
+        
+        h1 { font-family: 'Orbitron', sans-serif; font-size: 2rem; margin-bottom: 0.5rem; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-muted); margin-bottom: 2rem; }
+        
+        .notification-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        .notification-card:hover { border-color: var(--primary); transform: translateX(5px); }
+        
+        .notification-card.added { border-left: 4px solid var(--primary); }
+        .notification-card.deleted { border-left: 4px solid var(--secondary); }
+        .notification-card.notification { border-left: 4px solid var(--accent); }
+        
+        .notification-message { font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .notification-meta { font-size: 0.85rem; color: var(--text-muted); }
+        .notification-meta .user { color: var(--primary); font-weight: 600; }
+        
+        .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-muted); }
+        .empty-state i { font-size: 4rem; margin-bottom: 1rem; opacity: 0.5; }
+        
+        .refresh-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 25px;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+        .refresh-btn:hover { background: var(--primary); color: var(--darker); }
+        
+        footer { background: rgba(10, 10, 20, 0.9); border-top: 1px solid rgba(0, 255, 136, 0.2); padding: 2rem; text-align: center; margin-top: 3rem; }
+        .copyright { color: var(--text-muted); }
+        
+        @media (max-width: 600px) {
+            main { padding: 100px 1rem 1rem; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">KЭL ♛ NEXUS</a>
+        <nav>
+            <a href="index.html">🏠 Home</a>
+            <a href="notifications.html" style="color: var(--primary);">🔔 Notifications</a>
+            <a href="#" onclick="openContact()">📞 Contact</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>🔔 Website Notifications</h1>
+        <p class="subtitle">Stay updated with the latest game additions and changes</p>
+        
+        <button class="refresh-btn" onclick="loadNotifications()">
+            <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+        
+        <div id="notificationsContainer">
+            <div class="empty-state">
+                <i class="fas fa-bell-slash"></i>
+                <p>No notifications yet</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p class="copyright">&copy; 2026 KЭL ♛ NEXUS. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function loadNotifications() {
+            const notifications = JSON.parse(localStorage.getItem('kelNexusNotifications') || '[]');
+            const container = document.getElementById('notificationsContainer');
+            
+            if (notifications.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-bell-slash"></i>
+                        <p>No notifications yet</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Check back later for updates!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = notifications.map(n => {
+                const actionType = n.action || 'notification';
+                const icon = actionType === 'added' ? '➕' : (actionType === 'deleted' ? '🗑️' : '📢');
+                return `
+                    <div class="notification-card ${actionType}">
+                        <div class="notification-message">${icon} ${n.message}</div>
+                        <div class="notification-meta">
+                            <span class="user">👤 ${n.user || 'Admin'}</span>
+                            ${n.email ? `<span>(${n.email})</span>` : ''}
+                            <span> • ${n.time}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Contact Modal functions
+        function openContact() {
+            alert('Contact: pkelian31@gmail.com | +237 651908060');
+        }
+        
+        // Load on page load
+        loadNotifications();
+    </script>
+</body>
+</html>

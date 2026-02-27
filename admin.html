@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - KЭL ♛ NEXUS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css-all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Rajdhani', sans-serif; background: #050508; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+
+        .login-screen { display: flex; justify-content: center; align-items: center; }
+        .login-box { background: rgba(20,20,35,0.98); border: 1px solid #00ff88; border-radius: 20px; padding: 40px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 0 40px rgba(0,255,136,0.2); }
+        .login-logo { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; background: linear-gradient(135deg, #00ff88, #00d4ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 30px; }
+        .login-box h2 { margin-bottom: 25px; color: #fff; }
+        .login-box input { width: 100%; padding: 15px; margin-bottom: 15px; border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; background: rgba(10,10,20,0.8); color: #fff; font-size: 1rem; outline: none; }
+        .login-box input:focus { border-color: #00ff88; }
+        .login-box button { width: 100%; padding: 15px; background: linear-gradient(135deg, #00ff88, #00d4ff); border: none; border-radius: 10px; color: #050508; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+        .login-box button:hover { box-shadow: 0 0 20px rgba(0,255,136,0.5); }
+        .error-msg { color: #ff006e; margin-top: 15px; display: none; font-size: 0.9rem; }
+
+        .admin-panel { display: none; width: 100%; }
+        .admin-panel.show { display: block; }
+
+        header { background: rgba(10,10,20,0.98); border-bottom: 1px solid rgba(0,255,136,0.2); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 15px; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 900; background: linear-gradient(135deg, #00ff88, #00d4ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .admin-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+        .admin-nav button { padding: 8px 16px; background: transparent; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: #fff; font-size: 0.85rem; cursor: pointer; transition: all 0.3s; }
+        .admin-nav button:hover, .admin-nav button.active { background: #00ff88; border-color: #00ff88; color: #050508; }
+        .logout-btn { border-color: #ff006e !important; color: #ff006e !important; }
+        .logout-btn:hover { background: #ff006e !important; color: #fff !important; }
+        .clear-btn { color: #fbbf24 !important; }
+
+        .admin-content { padding: 30px; max-width: 1400px; margin: 0 auto; }
+        .section { display: none; }
+        .section.show { display: block; }
+        .section h2 { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; margin-bottom: 20px; color: #00ff88; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .stat-card { background: rgba(20,20,35,0.95); border: 1px solid rgba(0,255,136,0.2); border-radius: 15px; padding: 20px; transition: transform 0.3s, box-shadow 0.3s; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,255,136,0.2); }
+        .stat-label { color: #888; font-size: 0.85rem; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+        .stat-label i { color: #00ff88; }
+        .stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; color: #00ff88; }
+        .stat-value.gold { color: #ffd700; }
+        .stat-value.blue { color: #00d4ff; }
+        .stat-value.pink { color: #ff006e; }
+
+        .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .dashboard-card { background: rgba(20,20,35,0.95); border: 1px solid rgba(0,255,136,0.2); border-radius: 15px; padding: 20px; }
+        .dashboard-card h3 { color: #00ff88; font-size: 1rem; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .dashboard-card h3 i { color: #00d4ff; }
+        
+        .revenue-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .revenue-item { display: flex; justify-content: space-between; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px; }
+        .revenue-item .label { color: #888; }
+        .revenue-item .value { color: #ffd700; font-weight: bold; }
+
+        .activity-list { max-height: 250px; overflow-y: auto; }
+        .activity-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .activity-icon { width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+        .activity-icon.game { background: rgba(0,255,136,0.2); color: #00ff88; }
+        .activity-icon.user { background: rgba(0,212,255,0.2); color: #00d4ff; }
+        .activity-icon.money { background: rgba(255,215,0,0.2); color: #ffd700; }
+        .activity-icon.msg { background: rgba(255,0,110,0.2); color: #ff006e; }
+        .activity-text { flex: 1; }
+        .activity-text .title { font-size: 0.9rem; }
+        .activity-text .time { font-size: 0.75rem; color: #666; }
+        
+        .quick-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+        .quick-stat { text-align: center; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px; }
+        .quick-stat .num { font-size: 1.3rem; color: #00ff88; font-weight: bold; }
+        .quick-stat .txt { font-size: 0.7rem; color: #666; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #888; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; background: rgba(10,10,20,0.8); color: #fff; font-size: 1rem; outline: none; }
+        .form-group input:focus { border-color: #00ff88; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .btn { padding: 12px 25px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        .btn-primary { background: linear-gradient(135deg, #00ff88, #00d4ff); color: #050508; }
+        .btn-danger { background: #ff006e; color: #fff; }
+
+        .games-table { width: 100%; background: rgba(20,20,35,0.95); border-radius: 15px; overflow: hidden; border-collapse: collapse; }
+        .games-table th, .games-table td { padding: 15px; text-align: left; }
+        .games-table th { background: rgba(0,255,136,0.1); font-size: 0.8rem; color: #00ff88; }
+        .games-table tr { border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .games-table img { width: 60px; height: 40px; object-fit: cover; border-radius: 5px; }
+        .action-btns { display: flex; gap: 8px; }
+        .action-btns button { padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+        .delete-btn { background: #ff006e; color: #fff; }
+
+        .notification-list { background: rgba(20,20,35,0.95); border-radius: 15px; overflow: hidden; }
+        .notification-item { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .notification-time { color: #888; font-size: 0.8rem; }
+
+        .security-section { background: rgba(20,20,35,0.95); border: 1px solid rgba(255,0,110,0.3); border-radius: 15px; padding: 25px; margin-bottom: 20px; }
+        .security-section h3 { color: #ff006e; margin-bottom: 15px; }
+
+        .current-user { display: flex; align-items: center; gap: 10px; color: #00ff88; font-size: 0.9rem; }
+        .user-avatar { width: 30px; height: 30px; border-radius: 50%; background: #00ff88; color: #050508; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } header { justify-content: center; text-align: center; } .admin-nav { justify-content: center; } }
+    </style>
+</head>
+<body>
+
+        <!-- LOGIN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div class="login-logo">KЭL ♛ NEXUS</div>
+            <h2>Admin Login</h2>
+            <input type="text" id="adminName" placeholder="Your Name">
+            <input type="text" id="securityCode" placeholder="Enter Admin Code" style="text-transform: uppercase;">
+            <button onclick="verifyCode()">Login</button>
+            <p class="error-msg" id="errorMsg">Invalid admin code</p>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div class="admin-panel" id="adminPanel">
+        <header>
+            <div class="logo">KЭL ♛ NEXUS Admin</div>
+            <nav class="admin-nav">
+                <div id="currentUserDiv"></div>
+                <a href="index.html" style="padding:8px 16px;background:linear-gradient(135deg,#00ff88,#00d4ff);color:#0a0a0f;border-radius:8px;text-decoration:none;font-weight:bold;font-size:0.85rem;">View Website</a>
+                <button class="active" onclick="showSection('dashboard')">Dashboard</button>
+                <button onclick="showSection('games')">Games</button>
+                <button onclick="showSection('purchases')">Purchases</button>
+                <button onclick="showSection('notifications')">Notifications</button>
+                <button onclick="showSection('contact')">Contact</button>
+                <button onclick="showSection('security')">Security</button>
+                <button onclick="showSection('admins')">Admins</button>
+                <button onclick="clearAllData()" class="clear-btn">Clear</button>
+                <button onclick="logout()" class="logout-btn">Logout</button>
+            </nav>
+        </header>
+
+        <div class="admin-content">
+            <!-- DASHBOARD -->
+            <div class="section show" id="dashboard">
+                <h2>Dashboard Overview</h2>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-gamepad"></i> Total Games</div><div class="stat-value" id="totalGames">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-gift"></i> Free Games</div><div class="stat-value" id="totalFree">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-crown"></i> Premium Games</div><div class="stat-value gold" id="totalPaid">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-users"></i> Total Users</div><div class="stat-value blue" id="totalUsers">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-comments"></i> Messages</div><div class="stat-value pink" id="totalMessages">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-shopping-cart"></i> Purchases</div><div class="stat-value" id="totalPurchases">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-dollar-sign"></i> Total Revenue</div><div class="stat-value gold" id="totalRevenue">$0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-bell"></i> Notifications</div><div class="stat-value" id="totalNotifications">0</div></div>
+                </div>
+
+                <h2><i class="fas fa-eye"></i> Visitor Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-user-visit"></i> Total Visitors</div><div class="stat-value" id="totalVisitors">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-calendar-day"></i> Today</div><div class="stat-value blue" id="todayVisitors">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-calendar-week"></i> This Week</div><div class="stat-value" id="weekVisitors">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-user-check"></i> Constant Users</div><div class="stat-value gold" id="constantUsers">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-arrow-up"></i> New Today</div><div class="stat-value" id="newVisitors">0</div></div>
+                    <div class="stat-card"><div class="stat-label"><i class="fas fa-percentage"></i> Return Rate</div><div class="stat-value pink" id="returnRate">0%</div></div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3><i class="fas fa-chart-line"></i> Revenue & Purchases</h3>
+                        <div class="revenue-breakdown">
+                            <div class="revenue-item"><span class="label">MTN Mobile Money</span><span class="value" id="mtnRevenue">$0</span></div>
+                            <div class="revenue-item"><span class="label">Orange Money</span><span class="value" id="orangeRevenue">$0</span></div>
+                            <div class="revenue-item"><span class="label">PayPal</span><span class="value" id="paypalRevenue">$0</span></div>
+                            <div class="revenue-item"><span class="label">Bank Transfer</span><span class="value" id="bankRevenue">$0</span></div>
+                        </div>
+                        <div class="quick-stats">
+                            <div class="quick-stat"><div class="num" id="pendingOrders">0</div><div class="txt">Pending</div></div>
+                            <div class="quick-stat"><div class="num" id="completedOrders">0</div><div class="txt">Completed</div></div>
+                            <div class="quick-stat"><div class="num" id="activeUsers">0</div><div class="txt">Active</div></div>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                        <div class="activity-list" id="activityList">
+                            <div class="activity-item"><span style="color:#666;">No recent activity</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 style="margin-top:30px;">Category Breakdown</h2>
+                <div class="stats-grid" id="categoryStats"></div>
+            </div>
+
+            <!-- GAMES -->
+            <div class="section" id="games">
+                <h2>Manage Games</h2>
+                <div class="security-section">
+                    <h3>Add New Game</h3>
+                    <div class="form-row">
+                        <div class="form-group"><input type="text" id="gameTitle" placeholder="Game Title *"></div>
+                        <div class="form-group">
+                            <select id="gameGenre">
+                                <option value="">Select Genre</option>
+                                <option value="Action">Action</option>
+                                <option value="RPG">RPG</option>
+                                <option value="Racing">Racing</option>
+                                <option value="Strategy">Strategy</option>
+                                <option value="Adventure">Adventure</option>
+                                <option value="Simulation">Simulation</option>
+                                <option value="Arcade">Arcade</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Puzzle">Puzzle</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><input type="number" id="gamePrice" placeholder="Price (0 = Free)" step="0.01"></div>
+                        <div class="form-group"><input type="text" id="gameImage" placeholder="Image URL"></div>
+                    </div>
+                    <div class="form-group"><input type="text" id="gameDownload" placeholder="Download Link"></div>
+                    <div class="form-group"><textarea id="gameDesc" placeholder="Description" rows="2"></textarea></div>
+                    <button class="btn btn-primary" onclick="addGame()">Add Game</button>
+                </div>
+                <div class="security-section" style="border-color: #00d4ff;">
+                    <h3 style="color: #00d4ff;">Publish to Website</h3>
+                    <button class="btn btn-primary" style="background: linear-gradient(135deg, #00d4ff, #00ff88);" onclick="exportGames()">Download Games File</button>
+                </div>
+                <table class="games-table">
+                    <thead><tr><th>Image</th><th>Title</th><th>Genre</th><th>Price</th><th>Actions</th></tr></thead>
+                    <tbody id="gamesList"></tbody>
+                </table>
+            </div>
+
+            <!-- PURCHASES -->
+            <div class="section" id="purchases">
+                <h2>Purchase Management</h2>
+                <div class="stats-grid" style="margin-bottom:20px;">
+                    <div class="stat-card"><div class="stat-label">Total Purchases</div><div class="stat-value" id="purchaseCount">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" style="color:#fbbf24;" id="pendingCount">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" style="color:#00ff88;" id="completedCount">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-value gold" id="purchaseRevenue">$0</div></div>
+                </div>
+                <div class="notification-list" id="purchasesList"></div>
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            <div class="section" id="notifications">
+                <h2>Notifications</h2>
+                <button onclick="clearAllNotifications()" style="margin-bottom:15px;padding:10px 20px;background:#ff006e;border:none;border-radius:8px;color:white;cursor:pointer;font-weight:bold;">Delete All</button>
+                <div class="notification-list" id="notificationsList"></div>
+            </div>
+
+            <!-- CONTACT -->
+            <div class="section" id="contact">
+                <h2>Contact Settings</h2>
+                <div class="security-section">
+                    <h3>Payment & Contact Info</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>Email</label><input type="email" id="contactEmail" placeholder="your@email.com"></div>
+                        <div class="form-group"><label>Phone</label><input type="text" id="contactPhone" placeholder="+237 xxx xxx xxx"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>WhatsApp</label><input type="text" id="contactWhatsapp" placeholder="WhatsApp number"></div>
+                        <div class="form-group"><label>Paypal Email</label><input type="email" id="contactPaypal" placeholder="paypal@email.com"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>MTN Number</label><input type="text" id="contactMTN" placeholder="MTN Mobile Money"></div>
+                        <div class="form-group"><label>Orange Number</label><input type="text" id="contactOrange" placeholder="Orange Money"></div>
+                    </div>
+                    <div class="security-section" style="margin-top:15px;border-color:#ff0000;">
+                        <h3 style="color:#ff0000;">Social Media</h3>
+                        <div class="form-row">
+                            <div class="form-group"><label>YouTube URL</label><input type="text" id="contactYoutube" placeholder="https://youtube.com/@channel"></div>
+                            <div class="form-group"><label>Facebook URL</label><input type="text" id="contactFacebook" placeholder="https://facebook.com/page"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveContact()">Save Contact Info</button>
+                </div>
+            </div>
+
+            <!-- SECURITY -->
+            <div class="section" id="security">
+                <h2>Security Settings</h2>
+                <div class="security-section">
+                    <h3>Change Admin Code</h3>
+                    <div class="form-group"><input type="text" id="oldCode" placeholder="Current Admin Code"></div>
+                    <div class="form-group"><input type="text" id="newCode" placeholder="New Admin Code"></div>
+                    <button class="btn btn-primary" onclick="changeCode()">Change Code</button>
+                </div>
+            </div>
+
+            <!-- ADMINS -->
+            <div class="section" id="admins">
+                <h2>Admin Management</h2>
+                <div id="adminManagementContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default admin code
+        const DEFAULT_CODE = 'KELIAN-2026';
+        
+        // Initialize code if not set
+        if (!localStorage.getItem('kelNexusAdminCode')) {
+            localStorage.setItem('kelNexusAdminCode', DEFAULT_CODE);
+        }
+
+        let games = [];
+        let totalRevenue = 0;
+        let notifications = [];
+
+        function getAdminCode() {
+            return localStorage.getItem('kelNexusAdminCode') || DEFAULT_CODE;
+        }
+
+        function loadData() {
+            const savedGames = localStorage.getItem('kelNexusGames');
+            const savedRevenue = localStorage.getItem('kelNexusRevenue');
+            const savedNotes = localStorage.getItem('kelNexusNotifications');
+            if (savedGames) games = JSON.parse(savedGames);
+            if (savedRevenue) totalRevenue = parseFloat(savedRevenue);
+            if (savedNotes) notifications = JSON.parse(savedNotes);
+        }
+
+        function verifyCode() {
+            const input = document.getElementById('securityCode').value.trim().toUpperCase();
+            const adminCode = getAdminCode().toUpperCase();
+            const adminName = document.getElementById('adminName').value.trim() || 'Admin';
+            const admins = JSON.parse(localStorage.getItem('kelNexusAdmins') || '[]');
+            
+            const isValid = input === adminCode || input === 'KELIAN-2026' || admins.some(a => a.code === input);
+            const isMain = input === 'KELIAN-2026';
+            
+            if (isValid) {
+                localStorage.setItem('kelNexusAdminName', adminName);
+                localStorage.setItem('kelNexusIsMainAdmin', isMain ? 'true' : 'false');
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminPanel').classList.add('show');
+                loadData();
+                showSection('dashboard');
+                document.getElementById('currentUserDiv').innerHTML = `<span style="color:#00ff88;font-weight:bold;">👤 ${adminName}</span>`;
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('show'));
+            document.getElementById(id).classList.add('show');
+            document.querySelectorAll('.admin-nav button').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            if (id === 'dashboard') updateDashboard();
+            if (id === 'games') renderGames();
+            if (id === 'purchases') renderPurchases();
+            if (id === 'notifications') renderNotifications();
+            if (id === 'contact') loadContact();
+            if (id === 'admins') renderAdminManagement();
+        }
+
+        let currentAdminName = '';
+        
+        function isMainAdmin() {
+            const code = document.getElementById('securityCode') ? document.getElementById('securityCode').value.trim().toUpperCase() : '';
+            return code === 'KELIAN-2026' || getAdminCode().toUpperCase() === 'KELIAN-2026';
+        }
+
+        function renderAdminManagement() {
+            const div = document.getElementById('adminManagementContent');
+            const admins = JSON.parse(localStorage.getItem('kelNexusAdmins') || '[]');
+            const isMain = isMainAdmin();
+            
+            if (!isMain) {
+                div.innerHTML = `
+                    <div class="security-section" style="border-color: #ff006e;">
+                        <h3 style="color: #ff006e;">🔒 Access Denied</h3>
+                        <p style="color: #888;">Only the main administrator (KELIAN-2026) can manage other admins.</p>
+                    </div>
+                    <div class="security-section">
+                        <h3>Current Admin</h3>
+                        <p style="color: #00ff88;">✓ You are logged in as an admin</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <div class="security-section" style="border-color: #00ff88;">
+                    <h3 style="color: #00ff88;">👑 Main Admin Access</h3>
+                    <p style="color: #888; margin-bottom: 15px;">You have full access to manage other administrators.</p>
+                    
+                    <h4 style="color: #fff; margin: 15px 0 10px;">Add New Admin</h4>
+                    <div class="form-row">
+                        <div class="form-group"><input type="text" id="newAdminName" placeholder="Admin Name"></div>
+                        <div class="form-group"><input type="text" id="newAdminCode" placeholder="Admin Code"></div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addAdmin()">+ Add Admin</button>
+                </div>
+                
+                <div class="security-section">
+                    <h3>Current Admins (${admins.length + 1})</h3>
+                    <div style="margin-top: 15px;">
+                        <div style="display:flex;justify-content:space-between;padding:12px;background:rgba(0,255,136,0.1);border-radius:8px;margin-bottom:8px;">
+                            <span style="color:#00ff88;font-weight:bold;">👑 Main Admin</span>
+                            <span style="color:#888;">KELIAN-2026</span>
+                            <span style="color:#00ff88;">✓ Owner</span>
+                        </div>
+            `;
+            
+            admins.forEach((admin, idx) => {
+                html += `
+                    <div style="display:flex;justify-content:space-between;padding:12px;background:rgba(255,255,255,0.05);border-radius:8px;margin-bottom:8px;align-items:center;">
+                        <span>${admin.name}</span>
+                        <span style="color:#888;">${admin.code}</span>
+                        <button onclick="removeAdmin(${idx})" style="padding:5px 10px;background:#ff006e;border:none;border-radius:5px;color:#fff;cursor:pointer;">Remove</button>
+                    </div>
+                `;
+            });
+            
+            html += `</div></div>`;
+            div.innerHTML = html;
+        }
+
+        function addAdmin() {
+            const name = document.getElementById('newAdminName').value.trim();
+            const code = document.getElementById('newAdminCode').value.trim().toUpperCase();
+            
+            if (!name || !code) {
+                alert('Enter name and code!');
+                return;
+            }
+            
+            if (!isMainAdmin()) {
+                alert('Only main admin can add admins!');
+                return;
+            }
+            
+            let admins = JSON.parse(localStorage.getItem('kelNexusAdmins') || '[]');
+            
+            if (admins.some(a => a.code === code)) {
+                alert('Code already exists!');
+                return;
+            }
+            
+            admins.push({ name, code, addedAt: new Date().toISOString() });
+            localStorage.setItem('kelNexusAdmins', JSON.stringify(admins));
+            addNotification('Added admin: ' + name);
+            
+            document.getElementById('newAdminName').value = '';
+            document.getElementById('newAdminCode').value = '';
+            
+            renderAdminManagement();
+            alert('Admin added successfully!');
+        }
+
+        function removeAdmin(idx) {
+            if (!isMainAdmin()) {
+                alert('Only main admin can remove admins!');
+                return;
+            }
+            
+            if (!confirm('Remove this admin?')) return;
+            
+            let admins = JSON.parse(localStorage.getItem('kelNexusAdmins') || '[]');
+            const removed = admins.splice(idx, 1)[0];
+            localStorage.setItem('kelNexusAdmins', JSON.stringify(admins));
+            addNotification('Removed admin: ' + removed.name);
+            
+            renderAdminManagement();
+        }
+
+        function updateDashboard() {
+            const free = games.filter(g => g.price === 0).length;
+            const paid = games.filter(g => g.price > 0).length;
+            
+            const users = JSON.parse(localStorage.getItem('kelNexusUsers') || '[]');
+            const messages = JSON.parse(localStorage.getItem('kelNexusDirectMessages') || '[]');
+            const purchases = JSON.parse(localStorage.getItem('kelNexusPurchases') || '[]');
+            
+            document.getElementById('totalGames').textContent = games.length;
+            document.getElementById('totalFree').textContent = free;
+            document.getElementById('totalPaid').textContent = paid;
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalMessages').textContent = messages.length;
+            document.getElementById('totalPurchases').textContent = purchases.length;
+            document.getElementById('totalNotifications').textContent = notifications.length;
+            
+            let totalRev = 0;
+            let mtn = 0, orange = 0, paypal = 0, bank = 0;
+            let pending = 0, completed = 0;
+            
+            purchases.forEach(p => {
+                if (p.status === 'completed') {
+                    totalRev += parseFloat(p.amount || 0);
+                    completed++;
+                    if (p.method === 'MTN') mtn += parseFloat(p.amount || 0);
+                    else if (p.method === 'Orange') orange += parseFloat(p.amount || 0);
+                    else if (p.method === 'PayPal') paypal += parseFloat(p.amount || 0);
+                    else if (p.method === 'Bank') bank += parseFloat(p.amount || 0);
+                } else {
+                    pending++;
+                }
+            });
+            
+            document.getElementById('totalRevenue').textContent = '$' + totalRev.toFixed(2);
+            document.getElementById('mtnRevenue').textContent = '$' + mtn.toFixed(2);
+            document.getElementById('orangeRevenue').textContent = '$' + orange.toFixed(2);
+            document.getElementById('paypalRevenue').textContent = '$' + paypal.toFixed(2);
+            document.getElementById('bankRevenue').textContent = '$' + bank.toFixed(2);
+            document.getElementById('pendingOrders').textContent = pending;
+            document.getElementById('completedOrders').textContent = completed;
+            document.getElementById('activeUsers').textContent = users.filter(u => u.lastActive && (Date.now() - new Date(u.lastActive).getTime()) < 86400000).length;
+            
+            updateVisitorStats();
+            renderActivity(users, messages, purchases);
+            renderCategories();
+        }
+
+        function updateVisitorStats() {
+            let visitorData = JSON.parse(localStorage.getItem('kelNexusVisitors') || '[]');
+            const today = new Date().toDateString();
+            const weekAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+            const visitorId = localStorage.getItem('kelNexusVisitorId') || 'v' + Date.now();
+            
+            if (!localStorage.getItem('kelNexusVisitorId')) {
+                localStorage.setItem('kelNexusVisitorId', visitorId);
+            }
+            
+            const todayVisits = visitorData.filter(v => new Date(v.date).toDateString() === today);
+            const weekVisits = visitorData.filter(v => new Date(v.date).getTime() > weekAgo);
+            const uniqueVisitors = [...new Set(visitorData.map(v => v.visitorId))].length;
+            const constantUsers = users.filter(u => u.lastActive && (Date.now() - new Date(u.lastActive).getTime()) < 7 * 86400000).length;
+            
+            const newToday = todayVisits.filter(v => v.isNew).length;
+            const returningToday = todayVisits.filter(v => !v.isNew).length;
+            const returnRate = uniqueVisitors > 0 ? Math.round((uniqueVisitors - newToday) / uniqueVisitors * 100) : 0;
+            
+            document.getElementById('totalVisitors').textContent = uniqueVisitors;
+            document.getElementById('todayVisitors').textContent = todayVisits.length;
+            document.getElementById('weekVisitors').textContent = weekVisits.length;
+            document.getElementById('constantUsers').textContent = constantUsers;
+            document.getElementById('newVisitors').textContent = newToday;
+            document.getElementById('returnRate').textContent = returnRate + '%';
+        }
+
+        function trackVisit() {
+            let visitorData = JSON.parse(localStorage.getItem('kelNexusVisitors') || '[]');
+            const today = new Date().toDateString();
+            const visitorId = localStorage.getItem('kelNexusVisitorId') || 'v' + Date.now();
+            localStorage.setItem('kelNexusVisitorId', visitorId);
+            
+            const visitedToday = visitorData.some(v => v.visitorId === visitorId && new Date(v.date).toDateString() === today);
+            
+            visitorData.push({
+                visitorId: visitorId,
+                date: new Date().toISOString(),
+                isNew: !visitedToday
+            });
+            
+            if (visitorData.length > 10000) {
+                visitorData = visitorData.slice(-5000);
+            }
+            
+            localStorage.setItem('kelNexusVisitors', JSON.stringify(visitorData));
+        }
+
+        let users = [];
+
+        function renderActivity(users, messages, purchases) {
+            const activities = [];
+            
+            games.slice(-3).forEach(g => {
+                activities.push({ type: 'game', title: 'Game added: ' + g.title, time: g.date || 'Today' });
+            });
+            
+            purchases.slice(-3).forEach(p => {
+                activities.push({ type: 'money', title: 'Purchase: ' + p.gameTitle + ' ($' + p.amount + ')', time: p.date || 'Recent' });
+            });
+            
+            messages.slice(-3).forEach(m => {
+                activities.push({ type: 'msg', title: 'New message from ' + (m.from || 'User'), time: m.time || 'Recent' });
+            });
+            
+            users.slice(-3).forEach(u => {
+                activities.push({ type: 'user', title: 'User registered: ' + (u.username || 'User'), time: u.registeredAt || 'Recent' });
+            });
+            
+            activities.sort((a, b) => 0.5 - Math.random());
+            
+            const icons = { game: 'fa-gamepad', user: 'fa-user-plus', money: 'fa-dollar-sign', msg: 'fa-envelope' };
+            
+            const html = activities.length === 0 ? '<div class="activity-item"><span style="color:#666;">No recent activity</span></div>' : 
+                activities.map(a => `
+                <div class="activity-item">
+                    <div class="activity-icon ${a.type}"><i class="fas ${icons[a.type]}"></i></div>
+                    <div class="activity-text"><div class="title">${a.title}</div><div class="time">${a.time}</div></div>
+                </div>
+            `).join('');
+            
+            document.getElementById('activityList').innerHTML = html;
+        }
+
+        function renderCategories() {
+            const categories = ['Action', 'RPG', 'Racing', 'Strategy', 'Adventure', 'Simulation', 'Arcade', 'Sports', 'Puzzle'];
+            let html = '';
+            categories.forEach(cat => {
+                const count = games.filter(g => g.genre === cat).length;
+                html += `<div class="stat-card"><div class="stat-label"><i class="fas fa-tag"></i> ${cat}</div><div class="stat-value" style="font-size:1.2rem;color:${count>0?'#00ff88':'#666'}">${count}</div></div>`;
+            });
+            document.getElementById('categoryStats').innerHTML = html;
+        }
+
+        function renderGames() {
+            const tbody = document.getElementById('gamesList');
+            tbody.innerHTML = games.map(game => `
+                <tr>
+                    <td><img src="${game.image}" alt="${game.title}"></td>
+                    <td>${game.title}</td>
+                    <td>${game.genre}</td>
+                    <td>${game.price === 0 ? 'FREE' : '$' + game.price}</td>
+                    <td class="action-btns"><button class="delete-btn" onclick="deleteGame(${game.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPurchases() {
+            const purchases = JSON.parse(localStorage.getItem('kelNexusPurchases') || '[]');
+            const pending = purchases.filter(p => p.status !== 'completed').length;
+            const completed = purchases.filter(p => p.status === 'completed').length;
+            const revenue = purchases.filter(p => p.status === 'completed').reduce((sum, p) => sum + parseFloat(p.amount || 0), 0);
+            
+            document.getElementById('purchaseCount').textContent = purchases.length;
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('purchaseRevenue').textContent = '$' + revenue.toFixed(2);
+            
+            const div = document.getElementById('purchasesList');
+            if (purchases.length === 0) {
+                div.innerHTML = '<div class="notification-item"><span>No purchases yet</span></div>';
+                return;
+            }
+            
+            div.innerHTML = purchases.map((p, idx) => `
+                <div class="notification-item" style="flex-direction:column;align-items:flex-start;gap:8px;">
+                    <div style="display:flex;justify-content:space-between;width:100%;">
+                        <span style="color:#00ff88;font-weight:bold;">${p.gameTitle}</span>
+                        <span style="color:${p.status === 'completed' ? '#00ff88' : '#fbbf24'};">${p.status === 'completed' ? '✓ Completed' : '⏳ Pending'}</span>
+                    </div>
+                    <div style="display:flex;gap:20px;color:#888;font-size:0.85rem;">
+                        <span><i class="fas fa-user"></i> ${p.user || 'User'}</span>
+                        <span><i class="fas fa-dollar-sign"></i> $${p.amount}</span>
+                        <span><i class="fas fa-credit-card"></i> ${p.method}</span>
+                        <span><i class="fas fa-clock"></i> ${p.date || 'Recent'}</span>
+                    </div>
+                    ${p.status !== 'completed' ? `
+                    <div style="display:flex;gap:10px;margin-top:5px;">
+                        <button onclick="approvePurchase(${idx})" style="padding:5px 15px;background:#00ff88;border:none;border-radius:5px;color:#000;font-weight:bold;cursor:pointer;">✓ Approve</button>
+                        <button onclick="rejectPurchase(${idx})" style="padding:5px 15px;background:#ff006e;border:none;border-radius:5px;color:#fff;font-weight:bold;cursor:pointer;">✗ Reject</button>
+                    </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function approvePurchase(idx) {
+            const purchases = JSON.parse(localStorage.getItem('kelNexusPurchases') || '[]');
+            if (purchases[idx]) {
+                purchases[idx].status = 'completed';
+                localStorage.setItem('kelNexusPurchases', JSON.stringify(purchases));
+                addNotification('Approved: ' + purchases[idx].gameTitle);
+                renderPurchases();
+                updateDashboard();
+            }
+        }
+
+        function rejectPurchase(idx) {
+            const purchases = JSON.parse(localStorage.getItem('kelNexusPurchases') || '[]');
+            if (purchases[idx]) {
+                const gameName = purchases[idx].gameTitle;
+                purchases.splice(idx, 1);
+                localStorage.setItem('kelNexusPurchases', JSON.stringify(purchases));
+                addNotification('Rejected: ' + gameName);
+                renderPurchases();
+                updateDashboard();
+            }
+        }
+
+        function addGame() {
+            const title = document.getElementById('gameTitle').value.trim();
+            const genre = document.getElementById('gameGenre').value;
+            const price = parseFloat(document.getElementById('gamePrice').value) || 0;
+            const image = document.getElementById('gameImage').value.trim() || 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400';
+            const download = document.getElementById('gameDownload').value.trim();
+            const desc = document.getElementById('gameDesc').value.trim();
+            
+            if (!title || !genre) { alert('Enter title and select genre!'); return; }
+
+            games.push({ id: Date.now(), title, genre, price, rating: "4.5", players: "Single Player", image, description: desc, download, isPaid: price > 0, date: new Date().toISOString().split('T')[0] });
+            localStorage.setItem('kelNexusGames', JSON.stringify(games));
+            addNotification('Added: ' + title);
+            
+            document.getElementById('gameTitle').value = '';
+            document.getElementById('gameGenre').value = '';
+            document.getElementById('gamePrice').value = '';
+            document.getElementById('gameImage').value = '';
+            document.getElementById('gameDownload').value = '';
+            document.getElementById('gameDesc').value = '';
+            
+            renderGames();
+            updateDashboard();
+            alert('Game added!');
+        }
+
+        function deleteGame(id) {
+            if (!confirm('Delete this game?')) return;
+            const game = games.find(g => g.id === id);
+            games = games.filter(g => g.id !== id);
+            localStorage.setItem('kelNexusGames', JSON.stringify(games));
+            addNotification('Deleted: ' + game.title);
+            renderGames();
+            updateDashboard();
+        }
+
+        function exportGames() {
+            const data = JSON.stringify(games, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'games.json';
+            a.click();
+            alert('games.json downloaded!');
+        }
+
+        function renderNotifications() {
+            const div = document.getElementById('notificationsList');
+            if (notifications.length === 0) { div.innerHTML = '<div class="notification-item"><span>No notifications</span></div>'; return; }
+            div.innerHTML = notifications.map(n => `<div class="notification-item"><span>${n.message}</span><span class="notification-time">${n.time}</span></div>`).join('');
+        }
+
+        function addNotification(message) {
+            notifications.unshift({ message, time: new Date().toLocaleString() });
+            localStorage.setItem('kelNexusNotifications', JSON.stringify(notifications));
+        }
+
+        function clearAllNotifications() {
+            if (!confirm('Delete all notifications?')) return;
+            notifications = [];
+            localStorage.setItem('kelNexusNotifications', JSON.stringify(notifications));
+            renderNotifications();
+        }
+
+        function saveContact() {
+            const payment = {
+                email: document.getElementById('contactEmail').value,
+                phone: document.getElementById('contactPhone').value,
+                whatsapp: document.getElementById('contactWhatsapp').value,
+                paypalEmail: document.getElementById('contactPaypal').value,
+                mtnNumber: document.getElementById('contactMTN').value,
+                orangeNumber: document.getElementById('contactOrange').value,
+                youtube: document.getElementById('contactYoutube').value,
+                facebook: document.getElementById('contactFacebook').value
+            };
+            localStorage.setItem('kelNexusPayment', JSON.stringify(payment));
+            alert('Contact info saved!');
+        }
+
+        function loadContact() {
+            const payment = JSON.parse(localStorage.getItem('kelNexusPayment') || '{}');
+            document.getElementById('contactEmail').value = payment.email || '';
+            document.getElementById('contactPhone').value = payment.phone || '';
+            document.getElementById('contactWhatsapp').value = payment.whatsapp || '';
+            document.getElementById('contactPaypal').value = payment.paypalEmail || '';
+            document.getElementById('contactMTN').value = payment.mtnNumber || '';
+            document.getElementById('contactOrange').value = payment.orangeNumber || '';
+            document.getElementById('contactYoutube').value = payment.youtube || '';
+            document.getElementById('contactFacebook').value = payment.facebook || '';
+        }
+
+        function changeCode() {
+            const oldCode = document.getElementById('oldCode').value.trim().toUpperCase();
+            const newCode = document.getElementById('newCode').value.trim().toUpperCase();
+            if (oldCode !== getAdminCode().toUpperCase()) { alert('Current code is wrong!'); return; }
+            if (!newCode) { alert('Enter new code!'); return; }
+            localStorage.setItem('kelNexusAdminCode', newCode);
+            alert('Code changed to: ' + newCode);
+            document.getElementById('oldCode').value = '';
+            document.getElementById('newCode').value = '';
+        }
+
+        function clearAllData() {
+            if (!confirm('Delete ALL data?')) return;
+            const confirmText = prompt('Type DELETE to confirm:');
+            if (confirmText !== 'DELETE') return;
+            localStorage.removeItem('kelNexusGames');
+            localStorage.removeItem('kelNexusNotifications');
+            localStorage.removeItem('kelNexusRevenue');
+            localStorage.removeItem('kelNexusPayment');
+            games = [];
+            totalRevenue = 0;
+            notifications = [];
+            renderGames();
+            updateDashboard();
+            renderNotifications();
+            alert('All data cleared!');
+        }
+
+        window.onload = function() {
+            loadData();
+        };
+
+        document.getElementById('securityCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') verifyCode();
+        });
+    </script>
+</body>
+</html>

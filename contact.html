@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - KЭL ♛ NEXUS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00ff88;
+            --secondary: #ff006e;
+            --accent: #00d4ff;
+            --dark: #0a0a0f;
+            --darker: #050508;
+            --card-bg: rgba(20, 20, 35, 0.95);
+            --text: #ffffff;
+            --text-muted: #8888aa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Rajdhani', sans-serif; background: var(--darker); color: var(--text); min-height: 100vh; }
+
+        .bg-slider { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%); }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,10,15,0.8); z-index: -1; }
+
+        header { background: rgba(10,10,20,0.95); border-bottom: 1px solid rgba(0,255,136,0.2); padding: 0.8rem 1.5rem; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        nav a { color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.85rem; transition: all 0.3s; padding: 8px 12px; border-radius: 8px; }
+        nav a:hover { background: rgba(0,255,136,0.1); color: var(--primary); }
+        nav .user-btn { background: var(--primary); color: var(--dark); padding: 8px 15px; border-radius: 20px; }
+        
+        /* Auth Modal */
+        .auth-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 3000; justify-content: center; align-items: center; }
+        .auth-modal.show { display: flex; }
+        .auth-content { background: var(--card-bg); border-radius: 20px; padding: 30px; max-width: 400px; width: 90%; position: relative; }
+        .auth-close { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; }
+        .auth-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .auth-tab { flex: 1; padding: 12px; background: transparent; border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; color: var(--text); cursor: pointer; font-weight: bold; }
+        .auth-tab.active { background: var(--primary); border-color: var(--primary); color: var(--dark); }
+        .auth-content input { width: 100%; padding: 12px; margin-bottom: 12px; border: 2px solid rgba(255,255,255,0.1); border-radius: 10px; background: rgba(0,0,0,0.3); color: var(--text); font-size: 1rem; }
+        .auth-content input:focus { border-color: var(--primary); outline: none; }
+        .auth-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary), var(--accent)); border: none; border-radius: 10px; color: var(--dark); font-size: 1rem; font-weight: bold; cursor: pointer; }
+
+        .main-container { display: flex; padding-top: 80px; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { width: 320px; background: var(--card-bg); border-right: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h2 { font-family: 'Orbitron', sans-serif; color: var(--primary); font-size: 1.2rem; }
+        
+        .tab-buttons { display: flex; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .tab-btn { flex: 1; padding: 15px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .tab-btn:hover { color: var(--primary); }
+        .tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+
+        .user-list { flex: 1; overflow-y: auto; }
+        .user-item { display: flex; align-items: center; gap: 12px; padding: 15px 20px; cursor: pointer; transition: all 0.3s; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .user-item:hover { background: rgba(0,255,136,0.1); }
+        .user-item.active { background: rgba(0,255,136,0.15); border-left: 3px solid var(--primary); }
+        
+        .user-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--dark); font-size: 1.2rem; flex-shrink: 0; }
+        .user-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .user-info { flex: 1; min-width: 0; }
+        .user-name { font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .admin-badge { background: var(--secondary); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.65rem; }
+        .user-status { font-size: 0.8rem; color: var(--text-muted); }
+        .user-preview { font-size: 0.85rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .unread-badge { background: var(--primary); color: var(--dark); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: bold; }
+
+        /* Chat Area */
+        .chat-area { flex: 1; display: flex; flex-direction: column; background: rgba(0,0,0,0.3); }
+        .chat-header { padding: 15px 25px; background: var(--card-bg); border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px; }
+        .chat-header-info h3 { font-size: 1.1rem; }
+        .chat-header-info p { font-size: 0.8rem; color: var(--text-muted); }
+        
+        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .message { max-width: 70%; display: flex; gap: 10px; }
+        .message.sent { align-self: flex-end; flex-direction: row-reverse; }
+        .message-avatar { width: 35px; height: 35px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--dark); flex-shrink: 0; }
+        .message.sent .message-avatar { background: var(--secondary); }
+        
+        .message-bubble { background: var(--card-bg); padding: 12px 18px; border-radius: 20px; position: relative; }
+        .message.sent .message-bubble { background: rgba(0,255,136,0.2); border: 1px solid var(--primary); }
+        .message-text { font-size: 0.95rem; line-height: 1.5; }
+        .message-time { font-size: 0.65rem; color: var(--text-muted); margin-top: 5px; text-align: right; }
+        
+        .chat-input { padding: 20px; background: var(--card-bg); border-top: 1px solid rgba(255,255,255,0.1); }
+        .chat-input-area { display: flex; gap: 10px; align-items: center; }
+        .chat-input-area input { flex: 1; padding: 15px 20px; border: none; border-radius: 30px; background: rgba(255,255,255,0.1); color: var(--text); font-size: 1rem; }
+        .chat-input-area input:focus { outline: none; background: rgba(255,255,255,0.15); }
+        .chat-send { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); border: none; color: var(--dark); font-size: 1.2rem; cursor: pointer; transition: all 0.3s; }
+        .chat-send:hover { transform: scale(1.1); }
+
+        /* Contact Info Sidebar */
+        .info-sidebar { width: 280px; background: var(--card-bg); border-left: 1px solid rgba(255,255,255,0.1); padding: 20px; display: none; }
+        .info-sidebar.show { display: block; }
+        .info-avatar { width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; color: var(--dark); }
+        .info-name { text-align: center; font-size: 1.3rem; font-weight: bold; margin-bottom: 5px; }
+        .info-role { text-align: center; color: var(--text-muted); margin-bottom: 20px; }
+        
+        .info-section { margin-bottom: 20px; }
+        .info-section h4 { color: var(--primary); margin-bottom: 10px; font-size: 0.9rem; }
+        .info-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 10px; margin-bottom: 8px; }
+        .info-item i { color: var(--primary); width: 20px; }
+
+        /* Welcome Screen */
+        .welcome-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; }
+        .welcome-icon { font-size: 5rem; color: var(--primary); margin-bottom: 20px; }
+        .welcome-screen h2 { font-family: 'Orbitron', sans-serif; margin-bottom: 10px; }
+        .welcome-screen p { color: var(--text-muted); max-width: 400px; }
+
+        /* Mobile */
+        @media (max-width: 900px) {
+            .sidebar { width: 80px; }
+            .sidebar-header h2, .user-name span, .user-preview, .user-status { display: none; }
+            .user-item { justify-content: center; padding: 15px 5px; }
+            .info-sidebar { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-slider"></div>
+    <div class="overlay"></div>
+
+    <header>
+        <div class="logo">KЭL ♛ NEXUS</div>
+        <nav>
+            <a href="index.html">🏠 Home</a>
+            <a href="action.html">⚔️ Action</a>
+            <a href="rpg.html">🐉 RPG</a>
+            <a href="racing.html">🏁 Racing</a>
+            <a href="paid.html">💎 Premium</a>
+            <a href="notifications.html">🔔</a>
+            <a href="contact.html">💬</a>
+            <a href="admin.html">⚙️</a>
+            <a href="#" id="userBtn" onclick="handleUserClick()">👤 Login</a>
+        </nav>
+    </header>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-content">
+            <span class="auth-close" onclick="closeAuth()">&times;</span>
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="showAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="showAuthTab('register')">Register</button>
+            </div>
+            <div id="loginForm">
+                <input type="text" id="loginUsername" placeholder="Username">
+                <input type="password" id="loginPassword" placeholder="Password">
+                <button class="auth-btn" onclick="login()">Login</button>
+            </div>
+            <div id="registerForm" style="display:none;">
+                <input type="text" id="regUsername" placeholder="Username">
+                <input type="email" id="regEmail" placeholder="Email">
+                <input type="password" id="regPassword" placeholder="Password">
+                <button class="auth-btn" onclick="register()">Create Account</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>💬 Messages</h2>
+            </div>
+            
+            <div class="user-list" id="userList">
+                <!-- Users loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-icon">💬</div>
+                <h2>Welcome to Messages</h2>
+                <p>Select a user or admin to start a conversation</p>
+            </div>
+
+            <div id="chatContent" style="display: none; flex-direction: column; height: 100%;">
+                <div class="chat-header">
+                    <div class="user-avatar" id="chatAvatar">A</div>
+                    <div class="chat-header-info">
+                        <h3 id="chatName">Admin Name</h3>
+                        <p id="chatStatus">Online</p>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages"></div>
+                
+                <div class="chat-input">
+                    <div class="chat-input-area">
+                        <input type="text" id="messageInput" placeholder="Type a message..." onkeypress="handleMessageKey(event)">
+                        <button class="chat-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Sidebar -->
+        <div class="info-sidebar" id="infoSidebar">
+            <div class="info-avatar" id="infoAvatar">A</div>
+            <div class="info-name" id="infoName">Name</div>
+            <div class="info-role" id="infoRole">Admin</div>
+            
+            <div class="info-section">
+                <h4>Contact Info</h4>
+                <div class="info-item"><i class="fas fa-envelope"></i> <span id="infoEmail">email@test.com</span></div>
+                <div class="info-item"><i class="fab fa-whatsapp"></i> <span id="infoWhatsApp">+237 xxx xxx xxx</span></div>
+            </div>
+            
+            <button onclick="startChat()" style="width:100%;padding:15px;background:linear-gradient(135deg,var(--primary),var(--accent));border:none;border-radius:10px;color:var(--dark);font-weight:bold;cursor:pointer;">Start Chat</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = JSON.parse(localStorage.getItem('kelNexusCurrentUserWeb') || 'null');
+        let selectedChat = null;
+        let currentTab = 'admins';
+
+        // Initialize user button
+        if (currentUser) {
+            document.getElementById('userBtn').innerHTML = currentUser.avatar 
+                ? `<img src="${currentUser.avatar}" style="width:25px;height:25px;border-radius:50%"> ${currentUser.username}`
+                : `👤 ${currentUser.username}`;
+            document.getElementById('userBtn').onclick = function() { logout(); };
+        }
+
+        function getAdmins() {
+            return JSON.parse(localStorage.getItem('kelNexusAdminUsers') || '{}');
+        }
+
+        function isAdmin(username) {
+            const admins = getAdmins();
+            return Object.values(admins).some(a => a.username.toLowerCase() === username.toLowerCase());
+        }
+
+        function showAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+        }
+
+        function openAuth() { document.getElementById('authModal').classList.add('show'); }
+        function closeAuth() { document.getElementById('authModal').classList.remove('show'); }
+
+        // Subscription system
+        function checkSubscription(userData) {
+            if (!userData) return { active: false, daysLeft: 0 };
+            
+            // Admins always have access
+            if (userData.isAdmin) return { active: true, daysLeft: 999, isAdmin: true };
+            
+            // Check if user has paid
+            if (userData.subscriptionPaid) return { active: true, daysLeft: 999, isAdmin: false };
+            
+            // Check days since registration
+            const registered = new Date(userData.registeredAt || Date.now());
+            const now = new Date();
+            const daysUsed = Math.floor((now - registered) / (1000 * 60 * 60 * 24));
+            const daysLeft = 30 - daysUsed;
+            
+            return { active: daysLeft > 0, daysLeft, isAdmin: false };
+        }
+
+        function handleSubscription() {
+            const sub = checkSubscription(currentUser);
+            
+            if (!sub.active && !sub.isAdmin) {
+                alert('⚠️ Your 30-day free chat period has ended!\n\nPlease pay to continue using chat.\n\nContact admin for payment details.');
+                
+                // Show payment options
+                const pay = confirm('Pay $5 USD for lifetime chat access?\n\nClick OK to proceed to payment.');
+                if (pay) {
+                    currentUser.subscriptionPaid = true;
+                    localStorage.setItem('kelNexusCurrentUserWeb', JSON.stringify(currentUser));
+                    
+                    // Also update in users list
+                    const users = getUsers();
+                    const idx = users.findIndex(u => u.username === currentUser.username);
+                    if (idx >= 0) {
+                        users[idx].subscriptionPaid = true;
+                        localStorage.setItem('kelNexusUsers', JSON.stringify(users));
+                    }
+                    
+                    alert('✅ Payment confirmed! You now have lifetime chat access!');
+                }
+                return false;
+            }
+            
+            if (sub.daysLeft <= 7 && sub.daysLeft > 0 && !sub.isAdmin) {
+                alert(`⚠️ Warning: Your chat access expires in ${sub.daysLeft} days!\n\nContact admin to renew.`);
+            }
+            
+            return true;
+        }
+
+        function handleUserClick() {
+            if (currentUser) {
+                logout();
+            } else {
+                openAuth();
+            }
+        }
+
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            // Check regular users
+            let user = getUsers().find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+
+            // Check admin users
+            if (!user) {
+                const admins = getAdmins();
+                const adminEntry = Object.entries(admins).find(([code, admin]) => admin.username.toLowerCase() === username.toLowerCase());
+                if (adminEntry) {
+                    const admin = adminEntry[1];
+                    currentUser = { username: admin.username, email: admin.email, avatar: admin.avatar || '', whatsapp: admin.whatsapp || '', isAdmin: true, registeredAt: Date.now() };
+                    localStorage.setItem('kelNexusCurrentUserWeb', JSON.stringify(currentUser));
+                    closeAuth();
+                    updateUserBtn();
+                    return;
+                }
+            }
+
+            if (!user) {
+                alert('Invalid username or password!');
+                return;
+            }
+
+            // Check subscription
+            const sub = checkSubscription(user);
+            if (!sub.active) {
+                alert('⚠️ Your 30-day free period ended!\n\nPlease pay to continue using chat.');
+                return;
+            }
+
+            currentUser = { username: user.username, email: user.email, avatar: user.avatar, isAdmin: false, registeredAt: user.registeredAt, subscriptionPaid: user.subscriptionPaid };
+            localStorage.setItem('kelNexusCurrentUserWeb', JSON.stringify(currentUser));
+            closeAuth();
+            updateUserBtn();
+            
+            // Show remaining days
+            if (sub.daysLeft <= 7) {
+                alert(`Welcome! You have ${sub.daysLeft} days left of free chat.`);
+            }
+        }
+
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            if (!username || !email || !password) {
+                alert('Please fill all fields!');
+                return;
+            }
+
+            const users = getUsers();
+            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                alert('Username already taken!');
+                return;
+            }
+
+            users.push({ username, email, password, avatar: '', registeredAt: Date.now(), subscriptionPaid: false, createdAt: new Date().toISOString() });
+            localStorage.setItem('kelNexusUsers', JSON.stringify(users));
+
+            currentUser = { username, email, avatar: '', isAdmin: false };
+            localStorage.setItem('kelNexusCurrentUserWeb', JSON.stringify(currentUser));
+            closeAuth();
+            updateUserBtn();
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('kelNexusCurrentUserWeb');
+            document.getElementById('userBtn').innerHTML = '👤 Login';
+            document.getElementById('userBtn').onclick = function() { openAuth(); };
+            alert('Logged out!');
+        }
+
+        function updateUserBtn() {
+            const sub = checkSubscription(currentUser);
+            let status = '';
+            
+            if (currentUser.isAdmin) {
+                status = ' <span style="background:#ff006e;padding:2px 6px;border-radius:8px;font-size:0.6rem;">ADMIN</span>';
+            } else if (currentUser.subscriptionPaid) {
+                status = ' <span style="background:#00ff88;padding:2px 6px;border-radius:8px;font-size:0.6rem;">VIP</span>';
+            } else if (sub.daysLeft <= 7 && sub.daysLeft > 0) {
+                status = ' <span style="background:#ffaa00;padding:2px 6px;border-radius:8px;font-size:0.6rem;">' + sub.daysLeft + ' days</span>';
+            }
+            
+            document.getElementById('userBtn').innerHTML = currentUser.avatar 
+                ? `<img src="${currentUser.avatar}" style="width:25px;height:25px;border-radius:50%"> ${currentUser.username}${status}`
+                : `👤 ${currentUser.username}${status}`;
+            document.getElementById('userBtn').onclick = function() { logout(); };
+        }
+
+        // Get all registered users
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('kelNexusUsers') || '[]');
+        }
+
+        // Get messages between users
+        function getDirectMessages(user1, user2) {
+            const allMessages = JSON.parse(localStorage.getItem('kelNexusDirectMessages') || '[]');
+            return allMessages.filter(m => 
+                (m.from === user1 && m.to === user2) || 
+                (m.from === user2 && m.to === user1)
+            );
+        }
+
+        // Save message
+        function saveDirectMessage(from, to, text) {
+            const messages = JSON.parse(localStorage.getItem('kelNexusDirectMessages') || '[]');
+            messages.push({
+                id: Date.now(),
+                from,
+                to,
+                text,
+                time: new Date().toISOString()
+            });
+            localStorage.setItem('kelNexusDirectMessages', JSON.stringify(messages));
+        }
+
+        // Get recent conversations (people you talked to)
+        function getRecentChats() {
+            const messages = JSON.parse(localStorage.getItem('kelNexusDirectMessages') || '[]');
+            const currentUsername = currentUser ? currentUser.username : '';
+            
+            // Get unique people you've chatted with
+            const chatPartners = new Set();
+            messages.forEach(m => {
+                if (m.from === currentUsername) chatPartners.add(m.to);
+                if (m.to === currentUsername) chatPartners.add(m.from);
+            });
+            
+            // Get their info from admins or users
+            const admins = getAdmins();
+            const users = getUsers();
+            const recentChats = [];
+            
+            chatPartners.forEach(partner => {
+                // Check if admin
+                const adminEntry = Object.entries(admins).find(([code, admin]) => admin.username === partner);
+                if (adminEntry) {
+                    recentChats.push({ 
+                        name: adminEntry[1].username, 
+                        email: adminEntry[1].email, 
+                        isAdmin: true, 
+                        whatsapp: adminEntry[1].whatsapp || '',
+                        code: adminEntry[0],
+                        lastMsg: messages.filter(m => m.from === partner || m.to === partner).pop()
+                    });
+                } else {
+                    // Check if regular user
+                    const user = users.find(u => u.username === partner);
+                    if (user) {
+                        recentChats.push({ 
+                            name: user.username, 
+                            email: user.email, 
+                            isAdmin: false, 
+                            whatsapp: '',
+                            code: '',
+                            lastMsg: messages.filter(m => m.from === partner || m.to === partner).pop()
+                        });
+                    }
+                }
+            });
+            
+            return recentChats.sort((a, b) => {
+                const timeA = a.lastMsg ? new Date(a.lastMsg.time).getTime() : 0;
+                const timeB = b.lastMsg ? new Date(b.lastMsg.time).getTime() : 0;
+                return timeB - timeA;
+            });
+        }
+
+        // Render user list - show recent chats only
+        function renderUserList() {
+            const list = document.getElementById('userList');
+            let html = '';
+            
+            // Show recent conversations
+            if (currentUser) {
+                const recentChats = getRecentChats();
+                if (recentChats.length > 0) {
+                    html += '<div style="padding:10px 20px;color:var(--text-muted);font-size:0.8rem;">RECENT CHATS</div>';
+                    recentChats.forEach(chat => {
+                        const lastMsgText = chat.lastMsg ? (chat.lastMsg.text || '').substring(0, 30) + '...' : 'No messages';
+                        html += createUserItem(chat.name, chat.email, chat.isAdmin, chat.whatsapp, chat.code, lastMsgText);
+                    });
+                }
+            }
+            
+            // If no chats yet, show all admins
+            if (!html) {
+                html += '<div style="padding:10px 20px;color:var(--text-muted);font-size:0.8rem;">START NEW CHAT</div>';
+                const admins = getAdmins();
+                Object.entries(admins).forEach(([code, admin]) => {
+                    html += createUserItem(admin.username, admin.email, true, admin.whatsapp || '', code, 'Click to start chatting');
+                });
+                
+                const users = getUsers();
+                users.forEach(user => {
+                    if (!currentUser || user.username !== currentUser.username) {
+                        html += createUserItem(user.username, user.email, false, '', '', 'Click to start chatting');
+                    }
+                });
+            }
+            
+            list.innerHTML = html || '<p style="padding:20px;text-align:center;color:var(--text-muted);">No conversations yet</p>';
+        }
+
+        function createUserItem(name, email, isAdmin, whatsapp, code, preview) {
+            const isSelected = selectedChat && selectedChat.name === name;
+            return `
+                <div class="user-item ${isSelected ? 'active' : ''}" onclick="selectUser('${name}', '${email}', ${isAdmin}, '${whatsapp}', '${code}')">
+                    <div class="user-avatar">${name.charAt(0).toUpperCase()}</div>
+                    <div class="user-info">
+                        <div class="user-name">
+                            ${name}
+                            ${isAdmin ? '<span class="admin-badge">ADMIN</span>' : ''}
+                        </div>
+                        <div class="user-preview">${preview || email}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            renderUserList();
+        }
+
+        function selectUser(name, email, isAdmin, whatsapp, code) {
+            selectedChat = { name, email, isAdmin, whatsapp, code };
+            renderUserList();
+            
+            // Show info sidebar
+            const sidebar = document.getElementById('infoSidebar');
+            sidebar.classList.add('show');
+            document.getElementById('infoAvatar').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('infoAvatar').style.background = isAdmin ? 'var(--secondary)' : 'var(--primary)';
+            document.getElementById('infoName').textContent = name;
+            document.getElementById('infoRole').textContent = isAdmin ? '⭐ Administrator' : '👤 User';
+            document.getElementById('infoEmail').textContent = email || 'No email';
+            document.getElementById('infoWhatsApp').textContent = whatsapp || 'Not provided';
+            
+            // If admin, show their code for help
+            if (isAdmin && code) {
+                document.getElementById('infoEmail').innerHTML = email + '<br><small style="color:#00ff88;">Code: ' + code + '</small>';
+            }
+            
+            // Change button text based on who it is
+            const btn = document.querySelector('#infoSidebar button');
+            if (isAdmin) {
+                btn.textContent = '🔒 Verify & Start Chat';
+                btn.onclick = verifyAndChat;
+            } else {
+                btn.textContent = 'Start Chat';
+                btn.onclick = startChat;
+            }
+        }
+
+        function verifyAndChat() {
+            if (!selectedChat || !selectedChat.isAdmin) return;
+            
+            const password = prompt('Enter admin security code to chat with ' + selectedChat.name + ':\n(Example: KEL-7734-XNP)');
+            if (!password) return;
+            
+            // Check if password matches the admin code (case insensitive)
+            const admins = getAdmins();
+            const adminEntry = Object.entries(admins).find(([code, admin]) => 
+                admin.username.toLowerCase() === selectedChat.name.toLowerCase() && 
+                code.toUpperCase() === password.toUpperCase()
+            );
+            
+            if (adminEntry) {
+                startChat();
+            } else {
+                alert('❌ Incorrect security code!\n\nTry: ' + selectedChat.code);
+            }
+        }
+
+        function startChat() {
+            if (!selectedChat) return;
+            
+            const chatName = selectedChat.name || selectedChat;
+            
+            if (!currentUser) {
+                alert('Please login to chat. Click "Login" button above.');
+                return;
+            }
+            
+            // Check subscription before allowing chat
+            if (!handleSubscription()) {
+                return;
+            }
+
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('chatContent').style.display = 'flex';
+            
+            document.getElementById('chatAvatar').textContent = chatName.charAt(0).toUpperCase();
+            document.getElementById('chatName').textContent = chatName;
+            document.getElementById('chatStatus').textContent = 'Click to send message';
+            
+            renderMessages();
+        }
+
+        function renderMessages() {
+            if (!currentUser || !selectedChat) return;
+            
+            const chatName = selectedChat.name || selectedChat;
+            const messages = getDirectMessages(currentUser.username, chatName);
+            const container = document.getElementById('chatMessages');
+            
+            if (messages.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-muted);">No messages yet. Start the conversation!</p>';
+                return;
+            }
+            
+            container.innerHTML = messages.map(m => {
+                const isSent = m.from === currentUser.username;
+                return `
+                    <div class="message ${isSent ? 'sent' : ''}">
+                        <div class="message-avatar">${m.from.charAt(0).toUpperCase()}</div>
+                        <div class="message-bubble">
+                            <div class="message-text">${m.text}</div>
+                            <div class="message-time">${new Date(m.time).toLocaleString()}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            if (!currentUser) {
+                alert('Please login first!');
+                return;
+            }
+            if (!selectedChat) {
+                alert('Select a user to chat with!');
+                return;
+            }
+            
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            saveDirectMessage(currentUser.username, selectedChat, text);
+            input.value = '';
+            renderMessages();
+        }
+
+        function handleMessageKey(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        // Initialize
+        renderUserList();
+        
+        function trackVisit() {
+            let visitorData = JSON.parse(localStorage.getItem('kelNexusVisitors') || '[]');
+            const today = new Date().toDateString();
+            const visitorId = localStorage.getItem('kelNexusVisitorId') || 'v' + Date.now();
+            
+            if (!localStorage.getItem('kelNexusVisitorId')) {
+                localStorage.setItem('kelNexusVisitorId', visitorId);
+            }
+            
+            const visitedToday = visitorData.some(v => v.visitorId === visitorId && new Date(v.date).toDateString() === today);
+            
+            visitorData.push({
+                visitorId: visitorId,
+                date: new Date().toISOString(),
+                isNew: !visitedToday
+            });
+            
+            if (visitorData.length > 10000) {
+                visitorData = visitorData.slice(-5000);
+            }
+            
+            localStorage.setItem('kelNexusVisitors', JSON.stringify(visitorData));
+        }
+        
+        trackVisit();
+    </script>
+</body>
+</html>

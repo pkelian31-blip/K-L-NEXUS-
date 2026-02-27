@@ -1,0 +1,190 @@
+[
+    {
+        "id": 1,
+        "title": "Cyber Strike",
+        "genre": "Action",
+        "price": 0,
+        "rating": "4.8",
+        "players": "Multiplayer",
+        "image": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400",
+        "description": "Experience the ultimate cyberpunk action shooter with stunning graphics and intense multiplayer battles. Fight through neon-lit cities and defeat enemies in epic combat.",
+        "download": "",
+        "isPaid": false,
+        "date": "2026-01-15",
+        "version": "1.2.0",
+        "size": "2.5 GB",
+        "developer": "Nexus Studios",
+        "publisher": "KEL NEXUS",
+        "tags": ["shooter", "multiplayer", "cyberpunk", "fps"],
+        "screenshots": [
+            "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800",
+            "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800",
+            "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800"
+        ],
+        "requirements": {
+            "os": "Windows 10 64-bit",
+            "processor": "Intel Core i5-4460 / AMD Ryzen 5 2600",
+            "memory": "8 GB RAM",
+            "graphics": "NVIDIA GeForce GTX 960 / AMD Radeon RX 570",
+            "storage": "3 GB available space"
+        },
+        "featured": true,
+        "changelog": [
+            "v1.2.0 - Added new maps and weapons",
+            "v1.1.5 - Bug fixes and performance improvements"
+        ],
+        "downloads": 1240,
+        "reviews": [
+            { "user": "GamerPro", "rating": 5, "comment": "Amazing game! Best action shooter I've played.", "date": "2026-02-01" },
+            { "user": "AlexK", "rating": 4, "comment": "Great graphics, smooth gameplay.", "date": "2026-01-28" }
+        ]
+    },
+    {
+        "id": 2,
+        "title": "Dragon Legends",
+        "genre": "RPG",
+        "price": 0,
+        "rating": "4.9",
+        "players": "Single/Multi",
+        "image": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400",
+        "description": "Embark on an epic journey through magical realms, tame dragons, and become a legendary hero. Features stunning visuals and deep storyline.",
+        "download": "",
+        "isPaid": false,
+        "date": "2026-01-20",
+        "version": "2.1.0",
+        "size": "8.2 GB",
+        "developer": "Fantasy Games Co",
+        "publisher": "KEL NEXUS",
+        "tags": ["fantasy", "dragons", "open-world", "story"],
+        "screenshots": [
+            "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800",
+            "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800",
+            "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800"
+        ],
+        "requirements": {
+            "os": "Windows 10 64-bit",
+            "processor": "Intel Core i7-9700 / AMD Ryzen 7 3700X",
+            "memory": "16 GB RAM",
+            "graphics": "NVIDIA GeForce RTX 2060 / AMD Radeon RX 5700",
+            "storage": "10 GB available space"
+        },
+        "featured": true,
+        "changelog": [
+            "v2.1.0 - New dragon expansion added",
+            "v2.0.0 - Major graphics overhaul"
+        ],
+        "downloads": 2100,
+        "reviews": [
+            { "user": "RPGFan", "rating": 5, "comment": "Best RPG of 2026!", "date": "2026-02-05" }
+        ]
+    },
+    {
+        "id": 3,
+        "title": "Space Racer",
+        "genre": "Racing",
+        "price": 0,
+        "rating": "4.5",
+        "players": "Multiplayer",
+        "image": "https://images.unsplash.com/photo-1552820728-8b83bb6b2b0e?w=400",
+        "description": "Race through the cosmos at breakneck speeds in this adrenaline-pumping space racing game. Compete with players worldwide.",
+        "download": "",
+        "isPaid": false,
+        "date": "2026-01-25",
+        "version": "1.0.5",
+        "size": "1.8 GB",
+        "developer": "Speed Games",
+        "publisher": "KEL NEXUS",
+        "tags": ["racing", "space", "multiplayer", "arcade"],
+        "screenshots": [
+            "https://images.unsplash.com/photo-1552820728-8b83bb6b2b0e?w=800",
+            "https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=800"
+        ],
+        "requirements": {
+            "os": "Windows 8.1 64-bit",
+            "processor": "Intel Core i3-9100 / AMD Ryzen 3 3200G",
+            "memory": "4 GB RAM",
+            "graphics": "NVIDIA GeForce GTX 750 / AMD Radeon RX 560",
+            "storage": "2 GB available space"
+        },
+        "featured": false,
+        "changelog": [
+            "v1.0.5 - Added new tracks"
+        ],
+        "downloads": 890,
+        "reviews": []
+    },
+    {
+        "id": 4,
+        "title": "Shadow Warriors",
+        "genre": "Action",
+        "price": 14.99,
+        "rating": "4.9",
+        "players": "Single Player",
+        "image": "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=400",
+        "description": "Become the ultimate stealth assassin in this premium action game. Features cinematic story mode and intense combat.",
+        "download": "",
+        "isPaid": true,
+        "date": "2026-02-01",
+        "version": "1.5.0",
+        "size": "4.1 GB",
+        "developer": "Stealth Studios",
+        "publisher": "KEL NEXUS",
+        "tags": ["stealth", "action", "story", "assassin"],
+        "screenshots": [
+            "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800",
+            "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800"
+        ],
+        "requirements": {
+            "os": "Windows 10 64-bit",
+            "processor": "Intel Core i5-9600K / AMD Ryzen 5 3600X",
+            "memory": "8 GB RAM",
+            "graphics": "NVIDIA GeForce GTX 1660 Super / AMD Radeon RX 5600 XT",
+            "storage": "5 GB available space"
+        },
+        "featured": true,
+        "changelog": [
+            "v1.5.0 - New story chapter added",
+            "v1.4.0 - Hard mode released"
+        ],
+        "downloads": 560,
+        "reviews": [
+            { "user": "StealthMaster", "rating": 5, "comment": "Worth every penny! Amazing storyline.", "date": "2026-02-10" }
+        ]
+    },
+    {
+        "id": 5,
+        "title": "Medieval Kingdoms",
+        "genre": "Strategy",
+        "price": 24.99,
+        "rating": "4.6",
+        "players": "Single/Multi",
+        "image": "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400",
+        "description": "Build your empire, command armies, and conquer lands in this epic medieval strategy game. Features realistic combat and diplomacy.",
+        "download": "",
+        "isPaid": true,
+        "date": "2026-02-05",
+        "version": "3.0.2",
+        "size": "6.5 GB",
+        "developer": "Strategy Masters",
+        "publisher": "KEL NEXUS",
+        "tags": ["strategy", "medieval", "empire", "multiplayer"],
+        "screenshots": [
+            "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800",
+            "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800"
+        ],
+        "requirements": {
+            "os": "Windows 10 64-bit",
+            "processor": "Intel Core i7-10700 / AMD Ryzen 7 5800X",
+            "memory": "16 GB RAM",
+            "graphics": "NVIDIA GeForce RTX 3070 / AMD Radeon RX 6800",
+            "storage": "8 GB available space"
+        },
+        "featured": false,
+        "changelog": [
+            "v3.0.2 - Balance patches",
+            "v3.0.0 - Expansion pack released"
+        ],
+        "downloads": 320,
+        "reviews": []
+    }
+]
